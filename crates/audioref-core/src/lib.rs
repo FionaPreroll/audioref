@@ -2,7 +2,7 @@
 //! signal processing and the texts it shows, in English and German.
 //!
 //! The crate knows nothing of plugin APIs, GUIs or files, so its tests need no host. The plugin,
-//! `crates/audioref`, connects it to the hosts through nih-plug. The dependencies of this crate are
+//! `crates/audioref`, connects it to the hosts through nice-plug. The dependencies of this crate are
 //! only crates without plugin APIs, GUI or I/O; `make lint` checks that.
 
 pub mod about;

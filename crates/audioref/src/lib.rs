@@ -1,21 +1,9 @@
 //! AudioRef as a VST3 and CLAP plugin: connects the logic of `audioref-core` to the hosts through
-//! nih-plug.
+//! nice-plug.
 //!
-//! This crate only translates between nih-plug and `audioref-core`; everything that can be
+//! This crate only translates between nice-plug and `audioref-core`; everything that can be
 //! tested without a host lives there. clap-validator and pluginval check the hosts' side in CI,
 //! see `docs/DEVELOPMENT.md`.
-
-// The macros of vst3-sys, which nih_export_vst3! expands, end expressions with a semicolon:
-// Rust 1.99 warns of it, a later Rust will refuse it. Goes once nih-plug's VST3 bindings are
-// fixed, see Dependencies in docs/PLAN.md.
-#![allow(
-    unknown_lints,
-    reason = "the lint below is new in Rust 1.99, older versions don't know it"
-)]
-#![allow(
-    semicolon_in_expressions_from_non_local_macros,
-    reason = "in the macros of vst3-sys, not in this crate"
-)]
 
 mod about;
 pub mod background;
@@ -32,8 +20,8 @@ use audioref_core::i18n::{Lang, Param};
 use audioref_core::render::{self, Processing};
 use audioref_core::state::{SavedCorrection, SavedDesign};
 use audioref_core::stereo::{Channels, Crossfeed};
-use nih_plug::prelude::*;
-use nih_plug_egui::EguiState;
+use nice_plug::prelude::*;
+use nice_plug_egui::EguiEditorState;
 
 use crate::background::{AudioEnds, Shared, Worker};
 
@@ -117,9 +105,9 @@ pub struct AudioRefParams {
     /// shouldn't automate the latency.
     #[persist = "linear-phase"]
     pub linear_phase: AtomicBool,
-    /// The size of the window.
-    #[persist = "editor-state"]
-    pub editor_state: Arc<EguiState>,
+    /// The size of the window, which doesn't change, and whether it is open. Not saved: projects
+    /// saved before hold it as `editor-state`, which loading them leaves out.
+    pub editor_state: Arc<EguiEditorState>,
 }
 
 impl AudioRefParams {
@@ -221,21 +209,22 @@ impl Plugin for AudioRef {
     type SysExMessage = ();
     // AudioRef runs its own background, see `background`.
     type BackgroundTask = ();
+    type Editor = editor::Editor;
 
     fn params(&self) -> Arc<dyn Params> {
         self.params.clone()
     }
 
-    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Box<dyn Editor>> {
-        // Keeping the executor would keep the plugin alive, see `background`.
+    fn editor(&mut self, _async_executor: AsyncExecutor<Self>) -> Option<Self::Editor> {
+        // The window uses AudioRef's own background, not the executor, see `background`.
         editor::create(self.params.clone(), self.shared.clone())
     }
 
-    fn initialize(
+    fn activate(
         &mut self,
         _audio_io_layout: &AudioIOLayout,
         buffer_config: &BufferConfig,
-        context: &mut impl InitContext<Self>,
+        context: &mut impl ActivateContext<Self>,
     ) -> bool {
         self.engine.set_sample_rate(buffer_config.sample_rate);
         self.engine
@@ -360,15 +349,15 @@ impl Vst3Plugin for AudioRef {
     ];
 }
 
-nih_export_clap!(AudioRef);
-nih_export_vst3!(AudioRef);
+nice_export_clap!(AudioRef);
+nice_export_vst3!(AudioRef);
 
 #[cfg(test)]
 mod tests {
     use super::{AudioRef, AudioRefParams, system_lang};
     use audioref_core::i18n::{Lang, Param};
     use audioref_core::stereo::{Channels, Crossfeed};
-    use nih_plug::prelude::{Param as _, Plugin as _};
+    use nice_plug::prelude::{Param as _, Plugin as _};
 
     #[test]
     fn parameters_have_names_in_both_languages() {

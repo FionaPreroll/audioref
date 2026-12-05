@@ -20,7 +20,7 @@ system, the sample rate. For crashes or wrong sound, attach the host's log. -->
 - [ ] A new parser of outside input has a fuzz target
 - [ ] Changes users can notice are in `CHANGELOG.md` under `## [Unreleased]`, in the section they belong to (Added, Changed, Fixed or Removed), written for users, in English
 - [ ] Every text users see is a typed text in `audioref-core`, in English and German
-- [ ] `audioref-core` stays free of nih-plug, GUI and I/O; `crates/audioref` only translates
+- [ ] `audioref-core` stays free of nice-plug, GUI and I/O; `crates/audioref` only translates
 - [ ] Nothing in the audio thread allocates, locks or reads files
 - [ ] Headphone data only in `data/opra/`, from OPRA, with its authors named; the plugin IDs and parameter IDs are unchanged
 - [ ] No `unsafe`; a new dependency is needed, maintained and passes `cargo deny`

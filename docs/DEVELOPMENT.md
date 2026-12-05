@@ -27,14 +27,14 @@ It checks the formatting (`cargo fmt`), runs Clippy and builds the docs with all
 make bundle
 ```
 
-builds the plugin in release mode and writes `AudioRef.vst3` and `AudioRef.clap` to `target/bundled`, through nih-plug's bundler (`cargo xtask bundle audioref --release`). On macOS, `cargo xtask bundle-universal audioref --release` writes one bundle for Intel and Apple silicon, as CI does; it needs `rustup target add x86_64-apple-darwin aarch64-apple-darwin`. Copy the bundles where your DAW looks for plugins, see Installing in the README.
+builds the plugin in release mode and writes `AudioRef.vst3` and `AudioRef.clap` to `target/bundled`, through nice-plug's bundler (`cargo xtask bundle audioref --release`). On macOS, `cargo xtask bundle-universal audioref --release` writes one bundle for Intel and Apple silicon, as CI does; it needs `rustup target add x86_64-apple-darwin aarch64-apple-darwin`. Copy the bundles where your DAW looks for plugins, see Installing in the README.
 
 ## Tests and Coverage
 
 `make coverage` runs the tests with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) and fails if they cover less than 100 % of the lines or of the functions (`COVERAGE_MIN` in the `Makefile`).
 It prints a summary per file, writes an HTML report with the covered lines to `target/llvm-cov/html` and an LCOV report to `target/llvm-cov/lcov.info`.
 
-- Coverage leaves out `crates/audioref` and `xtask` (`COVERAGE_EXCLUDE` in the `Makefile`): a test can't build nih-plug's `Buffer` or `Transport` without `unsafe`, so it can't call `process`, and `xtask` hands over to nih-plug's bundler or runs curl and writes files (`fetch-profiles`); the addresses and the reading of AutoEQ's name index that `fetch-profiles` uses are in `audioref_core::profiles`, which is covered. The plugin crate stays a thin translation; clap-validator and pluginval check it in CI. Everything that can be tested without a host goes into `audioref-core`.
+- Coverage leaves out `crates/audioref` and `xtask` (`COVERAGE_EXCLUDE` in the `Makefile`): a test can't build nice-plug's `Buffer` or `Transport` without `unsafe`, so it can't call `process`, and `xtask` hands over to nice-plug's bundler or runs curl and writes files (`fetch-profiles`); the addresses and the reading of AutoEQ's name index that `fetch-profiles` uses are in `audioref_core::profiles`, which is covered. The plugin crate stays a thin translation; clap-validator and pluginval check it in CI. Everything that can be tested without a host goes into `audioref-core`.
 - The coverage of a generic function is that of its best instantiation, not of all of them together. Functions that the tests need to call with other types, e.g. readers that fail, take trait objects (`&mut dyn Read`) instead.
 
 ## Fuzzing
@@ -47,9 +47,9 @@ Every new parser of input from outside gets a target, with a smoke test in the c
 
 `make screenshots` takes pictures of the window without a DAW and without a graphics card, on Linux: `en-built-in.png` (the built-in presets), `en-correction.png` (one of them chosen), `en-file.png` (a preset of a loaded file), `en-curves.png` (a correction designed from a measurement and a target, with linear phase on), `en-hint.png` (the hint of the crossfeed, with the pointer resting on it), `en-about.png` (the about window, with the license of a crate opened) and the same in German, in `target/screenshots`. Install what it needs once with `utils/install-linux-deps.sh --screenshots`. It works in CI and in the cloud sandbox of Claude Code alike.
 
-- `screenshots/` holds AudioRef as a standalone program, with nih-plug's host for standalone plugins (`nih_export_standalone`), in a workspace and with a `Cargo.lock` of its own, like `fuzz/`, so the plugin's dependencies stay free of its audio backends. It runs with `--backend dummy`, without sound.
+- `screenshots/` holds AudioRef as a standalone program, with nice-plug's host for standalone plugins (`nice_export_standalone`), in a workspace and with a `Cargo.lock` of its own, like `fuzz/`, so the plugin's dependencies stay free of its audio backends. It runs with `--backend dummy`, without sound.
 - `utils/screenshots.sh` starts it on Xvfb, a virtual X server, where Mesa's llvmpipe draws the OpenGL. xdotool searches the built-in presets for "K240 Studio", clicks the first headphones and their first preset, marks the headphones and their third preset as favorites, empties the search, then opens the section of OPRA's database, types the path of `screenshots/demo_database.jsonl`, a small synthetic database in OPRA's format, clicks Load, the first headphones and their first preset again, then opens the tab of the own curves, loads `screenshots/demo_measurement.csv` and `screenshots/demo_target.csv`, synthetic curves in AutoEQ's format, and uses them as the correction, turns on linear phase, rests the pointer on the list of the crossfeed, and at last opens the about window and the license of its first crate; ImageMagick's `import` takes the pictures, each once the window isn't black any more: on a slow machine, as in CI, Mesa compiles its shaders for the first frames, and until then the window stays black. The script fails if it stays black for 60 seconds. The language follows the locale it sets. The favorites go to `/tmp/audioref-screenshots/config` (`XDG_CONFIG_HOME`), emptied for each language, not to the user's settings.
-- nih-plug's window asks for a framebuffer with sRGB, which Mesa's software rendering doesn't offer under Xvfb, so the window wouldn't open ("Could not fetch framebuffer config"). The script copies nih-plug, at the commit `Cargo.toml` pins, to `screenshots/target/nih-plug`, asks for a framebuffer without sRGB there, and `screenshots/Cargo.toml` patches nih-plug with the copy. egui turns the sRGB conversion off anyway, so the window looks the same as in a DAW. The plugin itself is built with nih-plug unchanged.
+- The window asks OpenGL for a framebuffer without sRGB (`create` in `crates/audioref/src/editor.rs`): Mesa's software rendering offers none with sRGB under Xvfb, so the window wouldn't open otherwise ("Could not fetch framebuffer config"), and egui converts the colors itself, so the window looks the same as in a DAW. The program builds with nice-plug at the commit `Cargo.toml` pins, which `screenshots/Cargo.toml` must pin too; the script checks that.
 - The clicks go to fixed points of the window (at the top of the script). When the layout in `crates/audioref/src/editor.rs` changes, check that the pictures still show a chosen preset, and move the points.
 - When the plugin's dependencies change, Cargo updates `screenshots/Cargo.lock` to match: commit that change too.
 
@@ -91,7 +91,7 @@ A change users can see changes the manual too, in both languages, as the README 
 
 ## Dependency Checks
 
-[cargo-deny](https://github.com/EmbarkStudios/cargo-deny) checks the dependencies for known vulnerabilities, unmaintained crates, licenses that don't go with the GPL, and sources other than crates.io and AudioRef's fork of nih-plug with the git repositories it pins, as configured in `deny.toml`:
+[cargo-deny](https://github.com/EmbarkStudios/cargo-deny) checks the dependencies for known vulnerabilities, unmaintained crates, licenses that don't go with the GPL, and sources other than crates.io and AudioRef's fork of nice-plug, as configured in `deny.toml`:
 
 ```sh
 make deny
@@ -114,17 +114,19 @@ make deny
 
 clap-validator and pluginval are pinned in `release.yml` (pluginval's archives by their SHA-256), as Dependabot doesn't update them. clap-validator runs all its tests.
 
-Dependabot proposes updates of the crates, those of the fuzz targets and the GitHub Actions once a week, each kind in one pull request, and only for versions at least a week old. It doesn't move nih-plug, which is pinned to a git commit of AudioRef's fork, see Dependencies in [PLAN.md](PLAN.md#dependencies). To take in upstream's new commits:
+Dependabot proposes updates of the crates, those of the fuzz targets and the GitHub Actions once a week, each kind in one pull request, and only for versions at least a week old. It doesn't move nice-plug, which is pinned to a git commit of AudioRef's fork, see Dependencies in [PLAN.md](PLAN.md#dependencies). To take in nice-plug's new commits:
 
 ```sh
 git clone https://github.com/FionaPreroll/nih-plug && cd nih-plug
-git switch audioref
-git remote add upstream https://github.com/robbert-vdh/nih-plug
-git fetch upstream && git merge upstream/master
-git push origin audioref
+git remote add upstream https://codeberg.org/RustAudio/nice-plug
+git fetch upstream && git merge upstream/main
+git push origin main
 ```
 
-Then set the three `rev`s in `Cargo.toml` to the new commit, run `cargo update -p nih_plug`, and open a pull request: CI checks the bundles with clap-validator and pluginval. A fix of the fork goes onto `audioref` as a commit of its own, with the upstream issue or pull request it comes from in its message.
+Merge, don't rebase: the commits that AudioRef pinned before must stay on a branch of the fork, or GitHub may drop them and older versions of AudioRef no longer build.
+
+Then set the three `rev`s in `Cargo.toml` and the one in `screenshots/Cargo.toml` to the new commit, run `cargo update -p nice-plug`, and open a pull request: CI checks the bundles with clap-validator and pluginval and the window with the screenshots. A fix of the fork goes onto `main` as a commit of its own, with the upstream issue or pull request it comes from in its message; a fix that nice-plug then takes over in its own way is reverted in the fork. Once a release of nice-plug has the fork's fixes, AudioRef can take it from crates.io instead.
+
 All GitHub Actions are pinned to the SHA of their commit, and no workflow gets more permissions than it needs.
 
 Settings of the repository that the workflows rely on, made once by an admin:

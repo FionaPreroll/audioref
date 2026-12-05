@@ -7,7 +7,7 @@
 
 mod profiles;
 
-fn main() -> nih_plug_xtask::Result<()> {
+fn main() -> nice_plug_xtask::Result<()> {
     let mut args = std::env::args().skip(1);
     if args.next().as_deref() == Some(profiles::COMMAND) {
         if let Err(message) = profiles::fetch(args) {
@@ -16,5 +16,5 @@ fn main() -> nih_plug_xtask::Result<()> {
         }
         return Ok(());
     }
-    nih_plug_xtask::main()
+    nice_plug_xtask::main()
 }

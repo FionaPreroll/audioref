@@ -37,33 +37,13 @@ CROSSFEED_LIST=(390 625)
 ABOUT_BUTTON=(724 24)
 ABOUT_FIRST_CRATE=(120 580)
 
-# Outside Xvfb: prepare the copy of nih-plug, build the program and run this script again on Xvfb.
+# Outside Xvfb: build the program and run this script again on Xvfb.
 if [[ "${AUDIOREF_SCREENSHOTS_XVFB:-}" != 1 ]]; then
-    # nih-plug's window asks for a framebuffer with sRGB, which Mesa's software rendering doesn't
-    # offer under Xvfb. The program builds with a copy of nih-plug, at the commit AudioRef pins,
-    # that asks for one without; egui turns the sRGB conversion off anyway, so nothing else
-    # changes. screenshots/Cargo.toml patches nih-plug with the copy.
-    rev_of() { sed -n 's/^nih_plug = {.*rev = "\([0-9a-f]*\)".*/\1/p' "$1"; }
+    rev_of() { sed -n 's/^nice-plug = {.*rev = "\([0-9a-f]*\)".*/\1/p' "$1"; }
     rev=$(rev_of "$root/Cargo.toml")
     if [[ -z "$rev" || "$rev" != "$(rev_of "$root/screenshots/Cargo.toml")" ]]; then
-        echo "screenshots/Cargo.toml must pin nih_plug to the same rev as Cargo.toml ($rev)." >&2
+        echo "screenshots/Cargo.toml must pin nice-plug to the same rev as Cargo.toml ($rev)." >&2
         exit 1
-    fi
-    copy="$root/screenshots/target/nih-plug"
-    if [[ "$(cat "$copy/.audioref-rev" 2>/dev/null)" != "$rev" ]]; then
-        echo "Copying nih-plug $rev to $copy..."
-        source=$(cargo metadata --manifest-path "$root/Cargo.toml" --format-version 1 --locked \
-            | jq -r '.packages[] | select(.name == "nih_plug") | .manifest_path')
-        rm -rf "$copy"
-        mkdir -p "$(dirname "$copy")"
-        cp -r "$(dirname "$source")" "$copy"
-        editor="$copy/nih_plug_egui/src/editor.rs"
-        if ! grep -q 'srgb: true,' "$editor"; then
-            echo "$editor no longer asks for sRGB as expected: update utils/screenshots.sh." >&2
-            exit 1
-        fi
-        sed -i 's/srgb: true,/srgb: false,/' "$editor"
-        echo "$rev" >"$copy/.audioref-rev"
     fi
     echo "Building the standalone program..."
     # Not --locked: when the plugin's dependencies change, Cargo updates screenshots/Cargo.lock to
@@ -165,10 +145,14 @@ for lang in en de; do
 
     click "${CURVES_TAB[@]}"
     click "${MEASUREMENT_FIELD[@]}"
+    # The wait lets the window take the last key before the click ends the edit: egui may get
+    # both in one frame.
     xdotool type --delay 30 "$measurement"
+    sleep 0.5
     click "${MEASUREMENT_LOAD[@]}"
     click "${TARGET_FIELD[@]}"
     xdotool type --delay 30 "$target"
+    sleep 0.5
     click "${TARGET_LOAD[@]}"
     sleep 1
     click "${USE_BUTTON[@]}"

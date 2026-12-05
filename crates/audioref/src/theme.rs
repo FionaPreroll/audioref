@@ -1,8 +1,7 @@
 //! The look of the window: its colors, sizes and spacing, and the cards its parts sit in.
 
-use nih_plug_egui::egui::{
-    self, Color32, CornerRadius, FontFamily, FontId, Margin, Stroke, TextStyle, Vec2,
-};
+use egui::style::HandleShape;
+use egui::{self, Color32, CornerRadius, FontFamily, FontId, Margin, Stroke, TextStyle, Vec2};
 
 /// The background of the window.
 pub const BACKGROUND: Color32 = Color32::from_rgb(21, 23, 27);
@@ -37,7 +36,7 @@ const RADIUS: u8 = 6;
 
 /// Gives the window its look; called once, when it opens.
 pub fn apply(ctx: &egui::Context) {
-    let mut style = (*ctx.style()).clone();
+    let mut style = (*ctx.global_style()).clone();
     style.text_styles = [
         (
             TextStyle::Small,
@@ -79,6 +78,8 @@ pub fn apply(ctx: &egui::Context) {
     visuals.selection.bg_fill = Color32::from_rgb(88, 22, 120);
     visuals.selection.stroke = Stroke::new(1.0_f32, Color32::from_rgb(238, 204, 255));
     visuals.collapsing_header_frame = false;
+    // Round handles on the sliders, as egui drew them before 0.37.
+    visuals.handle_shape = HandleShape::Circle;
     let widgets = &mut visuals.widgets;
     let radius = CornerRadius::same(RADIUS);
     widgets.noninteractive.bg_fill = CARD;
@@ -101,7 +102,8 @@ pub fn apply(ctx: &egui::Context) {
     widgets.active.fg_stroke = Stroke::new(2.0_f32, Color32::WHITE);
     widgets.hovered.bg_stroke = Stroke::new(1.0_f32, ACCENT);
     widgets.active.bg_stroke = Stroke::new(1.0_f32, ACCENT);
-    ctx.set_style(style);
+    // The same look whether the system is dark or light.
+    ctx.all_styles_mut(|each| each.clone_from(&style));
 }
 
 /// A card: a part of the window on its own background, with a title.

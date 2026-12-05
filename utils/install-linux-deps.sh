@@ -4,7 +4,7 @@
 # the same libraries with their package manager. See Getting Started in docs/DEVELOPMENT.md.
 #
 # With --screenshots, also what utils/screenshots.sh needs: the headers of ALSA and JACK for
-# nih-plug's standalone host, Xvfb with Mesa's software OpenGL, xdotool, ImageMagick and jq. See
+# nice-plug's standalone host, Xvfb with Mesa's software OpenGL, xdotool and ImageMagick. See
 # Screenshots in docs/DEVELOPMENT.md.
 #
 # With --manual, only what utils/build-manual.sh needs to render the user manual as PDF: pandoc,
@@ -28,7 +28,6 @@ case "${1:-}" in
 --screenshots)
     packages+=(
         imagemagick
-        jq
         libasound2-dev
         libgl1-mesa-dri
         libjack-jackd2-dev

@@ -507,7 +507,7 @@ AudioRef follows the language your operating system reports to programs, not tha
 
 ## Licenses and credits
 
-AudioRef is free software, licensed under the [GNU General Public License v3.0 only](https://github.com/FionaPreroll/audioref/blob/main/LICENSE). Its VST3 support uses nih-plug's VST3 bindings, which are licensed under the GPLv3 as well. The source is on [GitHub](https://github.com/FionaPreroll/audioref).
+AudioRef is free software, licensed under the [GNU General Public License v3.0 only](https://github.com/FionaPreroll/audioref/blob/main/LICENSE). Its VST3 support uses the VST3 bindings of nice-plug, the successor of nih-plug, which are licensed under MIT or Apache-2.0, like Steinberg's VST3 SDK since version 3.8. The source is on [GitHub](https://github.com/FionaPreroll/audioref).
 
 The built-in EQ presets are [OPRA](https://github.com/opra-project/OPRA)'s whole database, by oratory1990 and AutoEQ (Jaakko Pasanen), computed from measurements by crinacle, Innerfidelity, Rtings, Super Review, oratory1990, HypetheSonics and many others, as each preset names. They are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under AudioRef's license; the archives hold their source and authors as `OPRA-PRESETS.md`.
 

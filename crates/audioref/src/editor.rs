@@ -25,9 +25,15 @@ use audioref_core::opra::Database;
 use audioref_core::profiles::OPRA_REPOSITORY;
 use audioref_core::state::{SavedCorrection, SavedDesign};
 use audioref_core::stereo::{Channels, Crossfeed};
-use nih_plug::prelude::{BoolParam, Editor, IntParam, Param, ParamSetter};
-use nih_plug_egui::egui::{self, Color32, Pos2, Rect, Stroke, Vec2};
-use nih_plug_egui::{EguiState, create_egui_editor, widgets};
+use egui::{self, Color32, Pos2, Rect, Stroke, Vec2};
+use nice_plug::context::gui::GuiContext;
+use nice_plug::editor::dpi::LogicalSize;
+use nice_plug::prelude::{BoolParam, IntParam, Param, ParamSetter};
+use nice_plug_egui::baseview::HandlerError;
+use nice_plug_egui::{
+    EguiEditor, EguiEditorState, EguiNiceSettings, Frame, NiceEguiApp, RepaintNotifier,
+    create_egui_editor, widgets,
+};
 
 use crate::background::{CurveLoad, Load, Shared, Task, Which, lock};
 use crate::{AudioRefParams, about, theme};
@@ -170,109 +176,173 @@ struct Curve {
     headroom_db: f64,
 }
 
-/// The window's state for nih-plug, saved with the project: its size.
+/// The window's state for nice-plug: its size, which doesn't change, and whether it is open.
 #[must_use]
-pub fn default_state() -> Arc<EguiState> {
-    EguiState::from_size(SIZE.0, SIZE.1)
+pub fn default_state() -> Arc<EguiEditorState> {
+    EguiEditorState::from_size(LogicalSize::new(f64::from(SIZE.0), f64::from(SIZE.1)), 1.0)
 }
+
+/// The window of the plugin, for nice-plug.
+pub type Editor = EguiEditor<App>;
 
 /// The editor of the plugin.
 ///
-/// nih-plug creates the editor with the plugin, before the host restores the project's state, so
+/// nice-plug creates the editor with the plugin, before the host restores the project's state, so
 /// what the window shows of the saved state is read each time it opens.
-pub fn create(params: Arc<AudioRefParams>, shared: Arc<Shared>) -> Option<Box<dyn Editor>> {
-    let state = State {
-        level: floor_db(),
-        ..State::default()
+#[must_use]
+pub fn create(params: Arc<AudioRefParams>, shared: Arc<Shared>) -> Option<Editor> {
+    let mut settings = EguiNiceSettings {
+        title: "AudioRef".to_owned(),
+        ..EguiNiceSettings::default()
     };
-    let build_shared = shared.clone();
-    let build_params = params.clone();
+    // egui draws in sRGB itself and turns the framebuffer's conversion off (egui_glow's painter),
+    // so a framebuffer with sRGB gains nothing; where OpenGL offers none, e.g. Mesa's software
+    // rendering on X11, asking for one would keep the window from opening at all.
+    settings.graphics.gl_config.srgb = false;
     create_egui_editor(
         params.editor_state.clone(),
-        state,
-        move |ctx, state| {
-            theme::apply(ctx);
-            opened(state, &build_params, &build_shared);
-        },
-        move |ctx, setter, state| {
-            let lang = shared.lang;
-            // Taken even with the displays off, so they don't start with what came meanwhile.
-            let reduction = shared.take_reduction();
-            let peak = shared.take_peak();
-            if params.meters.load(Ordering::Relaxed) {
-                // The displays hold the most, and fall back slowly.
-                let dt = ctx.input(|input| input.stable_dt).min(0.1);
-                state.meter = reduction
-                    .max(state.meter - METER_FALL_DB_PER_SECOND * dt)
-                    .clamp(0.0, METER_DB);
-                state.level = gain_to_db(peak)
-                    .max(state.level - LEVEL_FALL_DB_PER_SECOND * dt)
-                    .max(floor_db());
-                // The displays follow the signal.
-                ctx.request_repaint_after(METER_FRAME);
-            } else {
-                // Off, the window is only drawn again when something changes in it.
-                state.meter = 0.0;
-                state.level = floor_db();
-            }
-            take_picked(state, &params, &shared);
-            if shared.dialog.is_open() {
-                // Draws again to take the file, also with the displays off.
-                ctx.request_repaint_after(POLL_FRAME);
-            }
-            let margin = |top: i8, bottom: i8| egui::Margin {
-                left: 14,
-                right: 14,
-                top,
-                bottom,
-            };
-            egui::TopBottomPanel::top("header")
-                .frame(
-                    egui::Frame::new()
-                        .fill(theme::BACKGROUND)
-                        .inner_margin(margin(10, 6)),
-                )
-                .show_separator_line(false)
-                .show(ctx, |ui| header(ui, lang, state));
-            egui::TopBottomPanel::bottom("parameters")
-                .frame(
-                    egui::Frame::new()
-                        .fill(theme::BACKGROUND)
-                        .inner_margin(margin(4, 8)),
-                )
-                .show_separator_line(false)
-                .show(ctx, |ui| {
-                    parameters(ui, lang, &params, setter, state);
-                    ui.add_space(2.0);
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(theme::note(Notice::NonCommercial.text(lang)));
-                        ui.label(theme::note("·"));
-                        ui.label(theme::note(Notice::MonitoringOnly.text(lang)));
-                    });
-                });
-            egui::CentralPanel::default()
-                .frame(
-                    egui::Frame::new()
-                        .fill(theme::BACKGROUND)
-                        .inner_margin(margin(2, 6)),
-                )
-                .show(ctx, |ui| {
-                    theme::card(ui, "", |ui| match state.tab {
-                        Tab::Opra => database(ui, lang, state, &params, &shared),
-                        Tab::Curves => curves(ui, lang, state, &params, &shared),
-                    });
-                    ui.add_space(8.0);
-                    theme::card_with(
-                        ui,
-                        Text::Correction.text(lang),
-                        |ui| linear_phase(ui, lang, &params, &shared),
-                        |ui| correction(ui, lang, state, &params, &shared),
-                    );
-                });
-            about::window(ctx, lang, setter.raw_context.plugin_api(), &mut state.about);
-            keyboard_focus(ctx);
+        RepaintNotifier::new(),
+        settings,
+        App {
+            state: State {
+                level: floor_db(),
+                ..State::default()
+            },
+            params,
+            shared,
+            host: None,
         },
     )
+}
+
+/// The window, with what it keeps between frames, which lasts while it is closed.
+pub struct App {
+    state: State,
+    params: Arc<AudioRefParams>,
+    shared: Arc<Shared>,
+    /// nice-plug's side of the window, while it is open.
+    host: Option<GuiContext>,
+}
+
+impl NiceEguiApp for App {
+    fn build(
+        &mut self,
+        egui_ctx: egui::Context,
+        nice_gui_ctx: GuiContext,
+        _frame: &mut Frame,
+    ) -> Result<(), HandlerError> {
+        theme::apply(&egui_ctx);
+        opened(&mut self.state, &self.params, &self.shared);
+        self.host = Some(nice_gui_ctx);
+        Ok(())
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut Frame) {
+        if let Some(host) = &self.host {
+            draw(
+                ui,
+                &host.param_setter(),
+                &mut self.state,
+                &self.params,
+                &self.shared,
+            );
+        }
+    }
+
+    fn editor_closed(&mut self) {
+        self.host = None;
+    }
+}
+
+/// Draws a frame of the window.
+fn draw(
+    ui: &mut egui::Ui,
+    setter: &ParamSetter,
+    state: &mut State,
+    params: &AudioRefParams,
+    shared: &Shared,
+) {
+    let lang = shared.lang;
+    // Taken even with the displays off, so they don't start with what came meanwhile.
+    let reduction = shared.take_reduction();
+    let peak = shared.take_peak();
+    if params.meters.load(Ordering::Relaxed) {
+        // The displays hold the most, and fall back slowly.
+        let dt = ui.input(|input| input.stable_dt).min(0.1);
+        state.meter = reduction
+            .max(state.meter - METER_FALL_DB_PER_SECOND * dt)
+            .clamp(0.0, METER_DB);
+        state.level = gain_to_db(peak)
+            .max(state.level - LEVEL_FALL_DB_PER_SECOND * dt)
+            .max(floor_db());
+        // The displays follow the signal.
+        ui.ctx().request_repaint_after(METER_FRAME);
+    } else {
+        // Off, the window is only drawn again when something changes in it.
+        state.meter = 0.0;
+        state.level = floor_db();
+    }
+    take_picked(state, params, shared);
+    if shared.dialog.is_open() {
+        // Draws again to take the file, also with the displays off.
+        ui.ctx().request_repaint_after(POLL_FRAME);
+    }
+    let margin = |top: i8, bottom: i8| egui::Margin {
+        left: 14,
+        right: 14,
+        top,
+        bottom,
+    };
+    egui::Panel::top("header")
+        .frame(
+            egui::Frame::new()
+                .fill(theme::BACKGROUND)
+                .inner_margin(margin(10, 6)),
+        )
+        .show_separator_line(false)
+        .show(ui, |ui| header(ui, lang, state));
+    egui::Panel::bottom("parameters")
+        .frame(
+            egui::Frame::new()
+                .fill(theme::BACKGROUND)
+                .inner_margin(margin(4, 8)),
+        )
+        .show_separator_line(false)
+        .show(ui, |ui| {
+            parameters(ui, lang, params, setter, state);
+            ui.add_space(2.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.label(theme::note(Notice::NonCommercial.text(lang)));
+                ui.label(theme::note("·"));
+                ui.label(theme::note(Notice::MonitoringOnly.text(lang)));
+            });
+        });
+    egui::CentralPanel::default()
+        .frame(
+            egui::Frame::new()
+                .fill(theme::BACKGROUND)
+                .inner_margin(margin(2, 6)),
+        )
+        .show(ui, |ui| {
+            theme::card(ui, "", |ui| match state.tab {
+                Tab::Opra => database(ui, lang, state, params, shared),
+                Tab::Curves => curves(ui, lang, state, params, shared),
+            });
+            ui.add_space(8.0);
+            theme::card_with(
+                ui,
+                Text::Correction.text(lang),
+                |ui| linear_phase(ui, lang, params, shared),
+                |ui| correction(ui, lang, state, params, shared),
+            );
+        });
+    about::window(
+        ui.ctx(),
+        lang,
+        setter.raw_context.plugin_api(),
+        &mut state.about,
+    );
+    keyboard_focus(ui.ctx());
 }
 
 /// Asks for the keyboard only for a field in edit, while the pointer is over the window.
@@ -1391,8 +1461,8 @@ fn parameters(
 /// of its range with each digit the font's widest, as digits differ in width.
 fn value_width(ui: &egui::Ui, param: &impl Param) -> f32 {
     let font = egui::TextStyle::Button.resolve(ui.style());
-    ui.fonts(|fonts| {
-        let width = |c| fonts.glyph_width(&font, c);
+    ui.ctx().fonts_mut(|fonts| {
+        let mut width = |c| fonts.glyph_width(&font, c);
         let widest = ('0'..='9')
             .max_by(|a, b| width(*a).total_cmp(&width(*b)))
             .unwrap_or('0');
