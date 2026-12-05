@@ -8,6 +8,10 @@ All changes users of AudioRef can notice are listed here. The format follows [Ke
 
 - Favorites: click the star before headphones or a preset to mark it as a favorite, and again to unmark it. Favorite headphones come first in the list, so yours are at the top as soon as the window opens, and favorite presets come first among the presets of their headphones. Favorites hold in every project and every DAW on your computer: AudioRef keeps them in `favorites.json` in your system's folder for the settings of programs, not in the project, see [Favorites](docs/manual/en.md#favorites).
 
+### Changed
+
+- AudioRef now runs on nice-plug, the community's successor of the nih-plug framework, and on egui 0.37 for its window. It sounds exactly the same as before, bit for bit, and opens your projects with the same settings and correction. The about window lists the new libraries: AudioRef's VST3 support now comes under MIT or Apache-2.0 instead of the GPLv3; AudioRef itself stays under the GPLv3.
+
 ### Fixed
 
 - The **Output** card keeps its width at levels with two digits, e.g. −12.5 dB, instead of running into the **Stereo** card beside it.

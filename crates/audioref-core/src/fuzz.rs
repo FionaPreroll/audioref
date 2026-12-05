@@ -42,7 +42,7 @@ pub fn opra_database(data: &[u8]) {
     assert_eq!(ids.count() + database.skipped(), lines);
 }
 
-/// The correction a project saved, as the JSON that nih-plug stores in the plugin's state.
+/// The correction a project saved, as the JSON that nice-plug stores in the plugin's state.
 ///
 /// Checks beyond not crashing: the EQ of a correction that is read and used has its values in
 /// their ranges, and its cascade at 44.1 kHz has a finite response that boosts nothing on the grid
@@ -120,7 +120,7 @@ pub fn autoeq_curve(data: &[u8]) {
     }
 }
 
-/// The design a project saved, as the JSON that nih-plug stores in the plugin's state.
+/// The design a project saved, as the JSON that nice-plug stores in the plugin's state.
 ///
 /// Checks beyond not crashing: the correction of a design that is read and used has a finite
 /// level within its limits at each frequency of the grid, and its FIR at 44.1 kHz finite taps.

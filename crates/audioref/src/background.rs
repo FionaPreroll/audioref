@@ -8,10 +8,12 @@
 //! thread, which never waits for them, and old ones back, so the audio thread never frees memory.
 //! Only the background and the window lock the mutexes here, never the audio thread.
 //!
-//! The background is a thread of the plugin's own, see [`Worker`], not nih-plug's: the executor
-//! nih-plug hands to the editor holds the plugin's wrapper, and the editor kept inside the wrapper
-//! would keep it alive. The host could then never free the plugin, and nih-plug's thread would
-//! still run when the host unloads the library, which crashes the host on Windows.
+//! The background is a thread of the plugin's own, see [`Worker`], not the framework's: the
+//! executor that nih-plug handed to the editor held the plugin's wrapper, and the editor kept
+//! inside the wrapper would keep it alive. The host could then never free the plugin, and
+//! nih-plug's thread would still run when the host unloads the library, which crashes the host on
+//! Windows. nice-plug holds the wrapper weakly there, but the plugin's own thread is still joined
+//! when the host frees the plugin, whatever the framework does.
 
 use std::fs::File;
 use std::io::{self, Read};

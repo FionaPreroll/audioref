@@ -49,7 +49,7 @@ COVERAGE_MIN ?= 98
 
 # Crates that audioref-core must not depend on, not even indirectly: plugin APIs, GUIs and the
 # platform belong to the plugin, see crates/audioref-core/src/lib.rs.
-CORE_FORBIDDEN = nih_plug|nih-plug|clap-sys|vst3|baseview|egui|vizia|iced|sys-locale|libc|windows|objc
+CORE_FORBIDDEN = nice_plug|nice-plug|nih_plug|nih-plug|clap-sys|vst3|baseview|egui|vizia|iced|sys-locale|libc|windows|objc
 
 # Crates whose tests can't reach all of their code without a host, and which coverage leaves out:
 # the plugin, which only translates between nih-plug and audioref-core, and xtask, which hands

@@ -3,7 +3,7 @@
 //! so a project opens with its correction on a computer without the files, and the window can
 //! name where it comes from.
 //!
-//! nih-plug stores it as JSON in the plugin's state, which a host hands back as it got it, or not:
+//! nice-plug stores it as JSON in the plugin's state, which a host hands back as it got it, or not:
 //! [`SavedCorrection::eq`] and [`SavedDesign::correction`] check the values again, and a saved
 //! correction outside their ranges isn't used.
 //!

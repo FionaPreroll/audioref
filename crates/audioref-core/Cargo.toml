@@ -8,7 +8,7 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# Only crates without plugin APIs, GUI or I/O: no nih-plug, no egui, no files. make lint checks it.
+# Only crates without plugin APIs, GUI or I/O: no nice-plug, no egui, no files. make lint checks it.
 [dependencies]
 # OPRA's database, see src/opra.rs.
 serde.workspace = true

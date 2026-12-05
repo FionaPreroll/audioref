@@ -14,7 +14,7 @@
 //! crashed. So the frame only queues the dialog on the main queue (Grand Central Dispatch), and
 //! it runs once the frame is over, as the main thread's next task.
 //!
-//! nih-plug's executor isn't used, for the reason given in [`crate::background`].
+//! nice-plug's executor isn't used, for the reason given in [`crate::background`].
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

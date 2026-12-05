@@ -4,8 +4,7 @@
 
 use audioref_core::about::{Component, utc};
 use audioref_core::i18n::{About, Lang};
-use nih_plug::prelude::PluginApi;
-use nih_plug_egui::egui;
+use nice_plug::prelude::PluginApi;
 
 // COMPONENTS and TEXTS, written by build.rs.
 include!(concat!(env!("OUT_DIR"), "/third_party.rs"));
