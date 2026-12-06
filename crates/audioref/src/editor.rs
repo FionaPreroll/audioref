@@ -5,6 +5,15 @@
 //!
 //! Only reading and showing: the files are read and the correction designed in the background,
 //! see [`crate::background`].
+//!
+//! On macOS, baseview 0.4.2 drops every request to draw again at once that comes while a frame is
+//! drawn: its display link stops after the frame unless the request went through the window's
+//! context, and egui's goes through the waker (RustAudio/baseview#372, fixed on its master by #373
+//! but not yet released). egui asks for its next frames from inside a frame, though, e.g. while a
+//! menu or the section of OPRA's database opens, so they waited for the next event, e.g. a movement
+//! of the mouse. Until a release has the fix, the window passes those requests on to the repaint
+//! notifier as well, which egui-baseview looks at 64 times a second and which asks through the
+//! window's context.
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -199,9 +208,10 @@ pub fn create(params: Arc<AudioRefParams>, shared: Arc<Shared>) -> Option<Editor
     // so a framebuffer with sRGB gains nothing; where OpenGL offers none, e.g. Mesa's software
     // rendering on X11, asking for one would keep the window from opening at all.
     settings.graphics.gl_config.srgb = false;
+    let repaint = RepaintNotifier::new();
     create_egui_editor(
         params.editor_state.clone(),
-        RepaintNotifier::new(),
+        repaint.clone(),
         settings,
         App {
             state: State {
@@ -210,6 +220,7 @@ pub fn create(params: Arc<AudioRefParams>, shared: Arc<Shared>) -> Option<Editor
             },
             params,
             shared,
+            repaint,
             host: None,
         },
     )
@@ -220,6 +231,8 @@ pub struct App {
     state: State,
     params: Arc<AudioRefParams>,
     shared: Arc<Shared>,
+    /// Asks egui-baseview to draw again, also for the requests that baseview drops on macOS.
+    repaint: RepaintNotifier,
     /// nice-plug's side of the window, while it is open.
     host: Option<GuiContext>,
 }
@@ -232,12 +245,26 @@ impl NiceEguiApp for App {
         _frame: &mut Frame,
     ) -> Result<(), HandlerError> {
         theme::apply(&egui_ctx);
+        // Each request to draw again at once, also those that baseview drops on macOS, see above;
+        // requests for later run outside the frame, where baseview keeps them. The observer only
+        // stores a flag: egui calls it while it holds its context.
+        let repaint = self.repaint.clone();
+        egui_ctx.set_repaint_observer(move |info| {
+            if info.delay.is_zero() {
+                repaint.request_repaint();
+            }
+        });
         opened(&mut self.state, &self.params, &self.shared);
         self.host = Some(nice_gui_ctx);
         Ok(())
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut Frame) {
+        // egui also draws a frame more after each request, which it asks for at the start of the
+        // frame, without the observer seeing it.
+        if ui.ctx().has_requested_repaint() {
+            self.repaint.request_repaint();
+        }
         if let Some(host) = &self.host {
             draw(
                 ui,
