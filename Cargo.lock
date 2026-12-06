@@ -107,7 +107,7 @@ checksum = "21e4227379beff4205943696e6c3e0cd809bacdf3f0edd6e3dd153e2269571a4"
 
 [[package]]
 name = "audioref"
-version = "1.0.0-rc1"
+version = "1.0.0-rc2"
 dependencies = [
  "audioref-core",
  "dispatch2",
@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "audioref-core"
-version = "1.0.0-rc1"
+version = "1.0.0-rc2"
 dependencies = [
  "miniz_oxide",
  "realfft",
@@ -2854,7 +2854,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "1.0.0-rc1"
+version = "1.0.0-rc2"
 dependencies = [
  "audioref-core",
  "nice-plug-xtask",

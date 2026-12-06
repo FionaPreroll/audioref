@@ -4,6 +4,10 @@ All changes users of AudioRef can notice are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.0.0-rc2] - 2026-12-06
+
+The second release candidate of AudioRef 1.0: favorites for headphones and presets, typing that works in FL Studio and other DAWs that keep the keyboard, keys going to your DAW, a smoother window on macOS, and nice-plug, the successor of nih-plug, underneath.
+
 ### Added
 
 - Favorites: click the star before headphones or a preset to mark it as a favorite, and again to unmark it. Favorite headphones come first in the list, so yours are at the top as soon as the window opens, and favorite presets come first among the presets of their headphones. Favorites hold in every project and every DAW on your computer: AudioRef keeps them in `favorites.json` in your system's folder for the settings of programs, not in the project, see [Favorites](docs/manual/en.md#favorites).
