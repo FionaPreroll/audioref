@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 audioref = { path = "../crates/audioref" }
 # The rev of the workspace's Cargo.toml, with nice-plug's host for standalone plugins.
-nice-plug = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "a0d8ab42a49e7292dd4cb8635f4bfac7876e413f", default-features = false, features = ["standalone"] }
+nice-plug = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "caa0a1303f870529494ca33215d733f71ee9e41d", default-features = false, features = ["standalone"] }
 
 # A workspace of its own, so the Cargo.lock of AudioRef stays free of the standalone program's
 # dependencies (cpal, jack, midir, clap).

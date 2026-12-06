@@ -411,6 +411,8 @@ Setze AudioRef im Mixer in den letzten Slot der Master-Spur. FL Studio exportier
 
 Alle Parameter außer **Beim Export umgehen** lassen sich automatisieren, z. B. um **Kanäle** für eine Passage auf Mono zu schalten. Die Namen folgen der Sprache deines Systems, siehe [Sprache](#sprache). DAWs speichern Parameter nach IDs, die sich nie ändern, ein Projekt öffnet sich daher in jeder Version von AudioRef und in beiden Sprachen mit denselben Einstellungen. Die Einstellungen des Fensters, die keine Parameter sind, z. B. das Preset oder **Linearphasig**, werden mit dem Projekt gespeichert, lassen sich aber nicht automatisieren, siehe [Mit dem Projekt gespeichert](#mit-dem-projekt-gespeichert).
 
+Wenn du den Regler von **Ausgang** mit der Maus bewegst, sagt AudioRef deiner DAW, wann du drückst und wann du loslässt; eine DAW, die Automation aufnimmt, solange du ein Bedienelement berührst, nimmt daher genau deine Bewegung auf. Ein Klick ohne Ziehen oder ein Doppelklick, der den Wert zurücksetzt, zählt als eine kurze Berührung.
+
 ### Latenzausgleich
 
 Ohne **Linearphasig** hat AudioRef keine Latenz. Mit teilt AudioRef der DAW seine Latenz mit, und sie verzögert alles andere passend. Schaltest du **Linearphasig** an oder aus, teilt AudioRef der DAW die neue Latenz sofort mit.

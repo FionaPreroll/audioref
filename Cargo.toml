@@ -20,14 +20,14 @@ publish = false
 [workspace.dependencies]
 audioref-core = { path = "crates/audioref-core" }
 # nice-plug, the community's successor of nih-plug, isn't on crates.io: AudioRef's fork of it, pinned
-# to a commit of its branch `main`, which is nice-plug with two fixes on top, see Dependencies in
+# to a commit of its branch `main`, which is nice-plug with four fixes on top, see Dependencies in
 # docs/PLAN.md. Keep the three revisions the same. Like nih-plug before, the plugin flushes
 # denormals to zero while it processes (unsafe_flush_denormals), so it sounds the same, see
 # Dependencies in docs/PLAN.md. The window takes the keyboard focus for a text field in edit
 # (keyboard_focus_workaround), see keyboard_focus in crates/audioref/src/editor.rs.
-nice-plug = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "a0d8ab42a49e7292dd4cb8635f4bfac7876e413f", default-features = false, features = ["editor", "vst3", "unsafe_flush_denormals"] }
-nice-plug-egui = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "a0d8ab42a49e7292dd4cb8635f4bfac7876e413f", features = ["keyboard_focus_workaround"] }
-nice-plug-xtask = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "a0d8ab42a49e7292dd4cb8635f4bfac7876e413f" }
+nice-plug = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "caa0a1303f870529494ca33215d733f71ee9e41d", default-features = false, features = ["editor", "vst3", "unsafe_flush_denormals"] }
+nice-plug-egui = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "caa0a1303f870529494ca33215d733f71ee9e41d", features = ["keyboard_focus_workaround"] }
+nice-plug-xtask = { git = "https://github.com/FionaPreroll/nih-plug.git", rev = "caa0a1303f870529494ca33215d733f71ee9e41d" }
 # egui itself, which nice-plug-egui doesn't re-export: the version nice-plug-egui uses, as both must
 # be the same, with its fonts, which neither turns on by default; egui 0.37 has its emoji fonts,
 # which draw e.g. the stars of the favorites, in a feature of their own (monochrome_emoji_fonts).
