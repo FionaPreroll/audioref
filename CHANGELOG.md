@@ -4,6 +4,10 @@ All changes users of AudioRef can notice are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+### Fixed
+
+- Moving or clicking the slider of **Output** tells your DAW exactly when you start and stop. Before, a click without dragging left the edit open, so DAWs that record automation while you touch a control could keep recording, and Bitwig reported the plug-in as misbehaving.
+
 ## [1.0.0-rc2] - 2026-12-06
 
 The second release candidate of AudioRef 1.0: favorites for headphones and presets, typing that works in FL Studio and other DAWs that keep the keyboard, keys going to your DAW, a smoother window on macOS, and nice-plug, the successor of nih-plug, underneath.

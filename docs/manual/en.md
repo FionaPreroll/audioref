@@ -411,6 +411,8 @@ Put AudioRef in the last slot of the master track in the mixer. FL Studio's expo
 
 All parameters except **Bypass on export** can be automated, e.g. to switch **Channels** to mono for a passage. The names follow the language of your system, see [Language](#language). DAWs save parameters by IDs that never change, so a project opens with the same settings in every version of AudioRef and in either language. The settings of the window that aren't parameters, e.g. the preset or **Linear phase**, are saved with the project but can't be automated, see [Saved with the project](#saved-with-the-project).
 
+When you move the slider of **Output** with the mouse, AudioRef tells your DAW when you press and when you let go, so a DAW that records automation while you touch a control records exactly your movement. A click without dragging, or a double click that resets the value, counts as one short touch.
+
 ### Latency compensation
 
 Without **Linear phase**, AudioRef has no latency. With it, AudioRef reports its latency to the DAW, which delays everything else to match. When you turn **Linear phase** on or off, AudioRef tells the DAW the new latency at once.
