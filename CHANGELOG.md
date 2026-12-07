@@ -4,6 +4,10 @@ All changes users of AudioRef can notice are listed here. The format follows [Ke
 
 ## [Unreleased]
 
+## [1.0.0-rc3] - 2026-12-07
+
+The third release candidate of AudioRef 1.0: the slider of **Output** tells your DAW exactly when you touch it, so automation recording and Bitwig get along with it.
+
 ### Fixed
 
 - Moving or clicking the slider of **Output** tells your DAW exactly when you start and stop. Before, a click without dragging left the edit open, so DAWs that record automation while you touch a control could keep recording, and Bitwig reported the plug-in as misbehaving.
