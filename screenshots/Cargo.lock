@@ -221,7 +221,7 @@ dependencies = [
 
 [[package]]
 name = "audioref"
-version = "1.0.0-rc2"
+version = "1.0.0-rc3"
 dependencies = [
  "audioref-core",
  "dispatch2",
@@ -235,7 +235,7 @@ dependencies = [
 
 [[package]]
 name = "audioref-core"
-version = "1.0.0-rc2"
+version = "1.0.0-rc3"
 dependencies = [
  "miniz_oxide",
  "realfft",
