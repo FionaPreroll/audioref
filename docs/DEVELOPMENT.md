@@ -114,7 +114,7 @@ make deny
 
 clap-validator and pluginval are pinned in `release.yml` (pluginval's archives by their SHA-256), as Dependabot doesn't update them. clap-validator runs all its tests.
 
-Dependabot proposes updates of the crates, those of the fuzz targets and the GitHub Actions once a week, each kind in one pull request, and only for versions at least a week old. It doesn't move nice-plug, which is pinned to a git commit of AudioRef's fork, see Dependencies in [PLAN.md](PLAN.md#dependencies). To take in nice-plug's new commits:
+Dependabot proposes updates of the crates, those of the fuzz targets and the GitHub Actions once a week, each kind in one pull request, and only for versions at least a week old. It doesn't move nice-plug, which is pinned to a git commit of AudioRef's fork, see Dependencies in [PLAN.md](PLAN.md#dependencies). Nor does it propose a new minor version of egui: egui must be the version nice-plug-egui uses, which egui-baseview sets, so egui moves on with the fork; then remove its `ignore` in `.github/dependabot.yml`. To take in nice-plug's new commits:
 
 ```sh
 git clone https://github.com/FionaPreroll/nih-plug && cd nih-plug

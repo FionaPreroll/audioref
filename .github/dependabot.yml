@@ -14,6 +14,12 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    # egui must stay at the version nice-plug-egui uses, which takes it from egui-baseview: a newer
+    # minor version of egui doesn't build until the fork moves on, see Dependencies in docs/PLAN.md.
+    # Remove this once the fork uses the egui that Dependabot would propose.
+    ignore:
+      - dependency-name: "egui"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       cargo:
         patterns:
